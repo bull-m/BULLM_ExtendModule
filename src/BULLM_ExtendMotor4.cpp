@@ -24,8 +24,10 @@ BULLM_ExtendMotor4::~BULLM_ExtendMotor4() {
 bool BULLM_ExtendMotor4::begin() {
     if (!pca9685) return false;
     if (!pca9685->begin()) return false;
-    // 设置默认输出模式：推挽输出，用于驱动MOS
-    return pca9685->write(PCA9685_MODE2, MODE2_OUTDRV);
+    // 设置默认模式：内部时钟、关闭ALLCALL、开启自动增量
+    if (!pca9685->write(PCA9685_MODE1, MODE1_DEFAULT)) return false;
+    // 设置默认模式：不反转、STOP时更新、推挽输出、未使能时输出低电平
+    return pca9685->write(PCA9685_MODE2, MODE2_DEFAULT);
 }
 
 /*!
