@@ -1,7 +1,11 @@
 #include "BULLM_PCA9555.h"
 
+namespace {
+    constexpr uint8_t PCA9555_DEFAULT_ADDRESS = 0x20;
+}
+
 BULLM_PCA9555::BULLM_PCA9555() {
-    i2cDevice = new BULLM_I2CDevice(0x7f, Wire);
+    i2cDevice = new BULLM_I2CDevice(PCA9555_DEFAULT_ADDRESS, Wire);
 }
 
 BULLM_PCA9555::BULLM_PCA9555(const uint8_t addr) {
@@ -26,6 +30,9 @@ bool BULLM_PCA9555::begin() {
 
 // 在PCA9555读单个寄存器
 uint8_t BULLM_PCA9555::readRegister(uint8_t reg) {
+    if (!i2cDevice) {
+        return 0;
+    }
     uint8_t buffer[1] = {reg};
     bool res = i2cDevice->write_then_read(buffer, 1, buffer, 1);
     if(!res){
@@ -36,6 +43,9 @@ uint8_t BULLM_PCA9555::readRegister(uint8_t reg) {
 
 // 向PCA9555写单个寄存器
 bool BULLM_PCA9555::writeRegister(uint8_t reg, uint8_t data) {
+    if (!i2cDevice) {
+        return false;
+    }
     uint8_t buffer[2] = {reg, data};
     return i2cDevice->write(buffer, 2);
 }
